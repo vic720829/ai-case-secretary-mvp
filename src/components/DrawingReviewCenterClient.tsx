@@ -1,12 +1,13 @@
 "use client";
 
-import { FileText, LoaderCircle, ScanSearch, UploadCloud } from "lucide-react";
+import { FileText, LoaderCircle, ScanSearch, Trash2, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { EmptyState, ErrorMessage, LoadingState } from "@/components/Ui";
 import { formatDateTime } from "@/lib/date";
+import { canDeleteDrawingReview } from "@/lib/drawingReviewDeletion";
 import { DRAWING_REVIEW_RULE_SET_VERSION, drawingReviewRules } from "@/lib/drawingReviewRules";
 import {
   drawingReviewResultLabel,
@@ -35,6 +36,7 @@ export function DrawingReviewCenterClient() {
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
   const [error, setError] = useState("");
 
   const canUpload = profile?.role !== "viewer";
@@ -116,6 +118,27 @@ export function DrawingReviewCenterClient() {
     event.preventDefault();
     setDragging(false);
     acceptFile(event.dataTransfer.files[0]);
+  }
+
+  async function deleteReview(review: DrawingReview) {
+    if (!user || !profile || !canDeleteDrawingReview(profile.role, review.status)) return;
+    if (!window.confirm(`確定刪除「${review.projectNameSnapshot} / ${review.sourceFileName}」？\n\n原始 PDF、審圖報告及審查結果都會一併刪除，此動作無法復原。`)) return;
+
+    setDeletingId(review.id);
+    setError("");
+    try {
+      const response = await fetch(`/api/drawing-reviews/${review.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${await user.getIdToken(true)}` }
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "刪除審圖紀錄失敗。");
+      setReviews((current) => current.filter((item) => item.id !== review.id));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "刪除審圖紀錄失敗。");
+    } finally {
+      setDeletingId("");
+    }
   }
 
   if (loading) return <LoadingState label="正在讀取審圖中心" />;
@@ -226,7 +249,7 @@ export function DrawingReviewCenterClient() {
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-stone-200 text-sm">
                 <thead className="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  <tr><th className="px-4 py-3">案件／PDF</th><th className="px-4 py-3">狀態</th><th className="px-4 py-3">結果</th><th className="px-4 py-3">上傳者</th><th className="px-4 py-3">日期</th></tr>
+                  <tr><th className="px-4 py-3">案件／PDF</th><th className="px-4 py-3">狀態</th><th className="px-4 py-3">結果</th><th className="px-4 py-3">上傳者</th><th className="px-4 py-3">日期</th><th className="px-4 py-3 text-right">操作</th></tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {reviews.map((review) => (
@@ -239,6 +262,19 @@ export function DrawingReviewCenterClient() {
                       <td className="px-4 py-3 text-slate-700">{drawingReviewResultLabel(review.resultStatus)}</td>
                       <td className="px-4 py-3 text-slate-600">{review.uploadedByName || "—"}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(review.createdAt)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                        {profile && canDeleteDrawingReview(profile.role, review.status) ? (
+                          <button
+                            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            type="button"
+                            disabled={Boolean(deletingId)}
+                            onClick={() => void deleteReview(review)}
+                          >
+                            {deletingId === review.id ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Trash2 className="h-3.5 w-3.5" aria-hidden />}
+                            {deletingId === review.id ? "刪除中" : "刪除"}
+                          </button>
+                        ) : null}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
