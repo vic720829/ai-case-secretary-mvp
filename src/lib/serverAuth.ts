@@ -1,4 +1,5 @@
-import { getAdminAuth, getAdminDb } from "@/lib/firebaseAdmin";
+import { getAdminDb } from "@/lib/firebaseAdmin";
+import { verifyFirebaseIdentityToken } from "@/lib/firebaseIdentityToken";
 import type { UserRole } from "@/lib/types";
 
 export type ApiCaller = {
@@ -18,7 +19,7 @@ export async function verifyApiCaller(request: Request): Promise<
   if (!token) return { ok: false, status: 401, error: "請先登入。" };
 
   try {
-    const decoded = await (await getAdminAuth()).verifyIdToken(token);
+    const decoded = await verifyFirebaseIdentityToken(token);
     const snapshot = await getAdminDb().collection("users").doc(decoded.uid).get();
     const data = snapshot.data();
     const role = normalizeRole(data?.role);
@@ -32,7 +33,7 @@ export async function verifyApiCaller(request: Request): Promise<
       caller: {
         uid: decoded.uid,
         email: String(data?.email ?? decoded.email ?? ""),
-        displayName: String(data?.displayName ?? decoded.name ?? ""),
+        displayName: String(data?.displayName ?? decoded.displayName ?? ""),
         role
       }
     };
