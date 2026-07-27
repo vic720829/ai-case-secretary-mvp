@@ -11,7 +11,7 @@ const endpoint = `https://firestore.googleapis.com/v1/projects/${projectId}/data
 const accessToken = process.env.FIRESTORE_ACCESS_TOKEN || readGcloudAccessToken();
 const ruleSet = {
   version: DRAWING_REVIEW_RULE_SET_VERSION,
-  name: "宇亮寬宏施工圖審查規則 v1.1",
+  name: "宇亮寬宏施工圖審查規則 v1.3",
   status: "active",
   ruleCount: drawingReviewRules.length,
   ruleCodes: drawingReviewRules.map((rule) => rule.code)
