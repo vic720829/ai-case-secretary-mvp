@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Download, FileText, Printer, RefreshCw, ShieldQuestion, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Download, FileText, Printer, RefreshCw, ShieldQuestion, Trash2, XCircle } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ErrorMessage, LoadingState } from "@/components/Ui";
 import { formatDateTime } from "@/lib/date";
+import { canDeleteDrawingReview } from "@/lib/drawingReviewDeletion";
 import {
   drawingFindingReviewLabel,
   drawingProjectSummaryStatusLabel,
@@ -25,6 +27,7 @@ import {
 
 export function DrawingReviewDetailClient({ reviewId }: { reviewId: string }) {
   const { profile, user } = useAuth();
+  const router = useRouter();
   const [review, setReview] = useState<DrawingReview | null>(null);
   const [findings, setFindings] = useState<DrawingReviewFinding[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -32,10 +35,12 @@ export function DrawingReviewDetailClient({ reviewId }: { reviewId: string }) {
   const [savingFindingId, setSavingFindingId] = useState("");
   const [downloading, setDownloading] = useState<"source" | "report" | "">("");
   const [dispatching, setDispatching] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
   const canReviewFindings = profile ? ["owner", "admin", "manager"].includes(profile.role) : false;
   const canDispatch = profile?.role !== "viewer";
+  const canDelete = profile && review ? canDeleteDrawingReview(profile.role, review.status) : false;
 
   const loadData = useCallback(async (quiet = false) => {
     if (!quiet) setError("");
@@ -127,6 +132,27 @@ export function DrawingReviewDetailClient({ reviewId }: { reviewId: string }) {
     }
   }
 
+  async function deleteReview() {
+    if (!user || !review || !canDelete) return;
+    if (!window.confirm(`確定刪除「${review.projectNameSnapshot} / ${review.sourceFileName}」？\n\n原始 PDF、審圖報告及審查結果都會一併刪除，此動作無法復原。`)) return;
+
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/drawing-reviews/${reviewId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${await user.getIdToken(true)}` }
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(result.error || "刪除審圖紀錄失敗。");
+      router.push("/drawing-reviews");
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "刪除審圖紀錄失敗。");
+      setDeleting(false);
+    }
+  }
+
   if (loading) return <LoadingState label="正在讀取審圖結果" />;
   if (!review) {
     return <div className="rounded-lg border border-stone-200 bg-white p-6 text-sm text-slate-600">找不到審圖紀錄，或目前帳號沒有權限。</div>;
@@ -154,6 +180,16 @@ export function DrawingReviewDetailClient({ reviewId }: { reviewId: string }) {
             {review.reportStoragePath ? (
               <button className={secondaryButtonClass} type="button" onClick={() => void openFile("report")} disabled={downloading === "report"}>
                 <Download className="h-4 w-4" aria-hidden />{downloading === "report" ? "取得中" : "下載報告"}
+              </button>
+            ) : null}
+            {canDelete ? (
+              <button
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                type="button"
+                onClick={() => void deleteReview()}
+                disabled={deleting}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden />{deleting ? "刪除中" : "刪除"}
               </button>
             ) : null}
             <button className={primaryButtonClass} type="button" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />列印／存 PDF</button>

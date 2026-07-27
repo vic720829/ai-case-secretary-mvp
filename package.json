@@ -14,7 +14,7 @@
     "test:audio-memos": "node scripts/audio-memo-drafts.test.mjs",
     "test:line-notification-policy": "node scripts/line-notification-policy.test.mjs",
     "test:finance-line-drafts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/finance-line-drafts.test.mjs",
-    "test:drawing-reviews": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/drawing-review-rules.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/drawing-review-project-summary.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/firebase-identity-token.test.mjs",
+    "test:drawing-reviews": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/drawing-review-rules.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/drawing-review-project-summary.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/firebase-identity-token.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/drawing-review-deletion.test.mjs",
     "sync:drawing-review-rules": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/sync-drawing-review-rules.mjs"
   },
   "dependencies": {
