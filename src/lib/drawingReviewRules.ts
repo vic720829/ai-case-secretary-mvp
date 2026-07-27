@@ -1,4 +1,4 @@
-export const DRAWING_REVIEW_RULE_SET_VERSION = "company-v1.2";
+export const DRAWING_REVIEW_RULE_SET_VERSION = "company-v1.3";
 
 export type DrawingReviewRule = {
   code: string;
@@ -17,6 +17,8 @@ export const drawingReviewRules: DrawingReviewRule[] = [
   { code: "KEY-DIMENSION-001", category: "尺寸與圖面", title: "關鍵尺寸完整性", appliesWhen: "櫃體、設備、走道或開口需要下料或施工", check: "總寬、總高、深度或定位尺寸缺漏及無法辨識時列人工確認", severity: "insufficient" },
   { code: "PANEL-THICKNESS-001", category: "尺寸與圖面", title: "板厚與收邊納入尺寸鏈", appliesWhen: "圖面有側板、終端板、收邊板、踢腳板或檯面", check: "板厚及收邊不得漏入總尺寸；無法判斷時列人工確認", severity: "warning" },
   { code: "CABINET-TOP-001", category: "尺寸與圖面", title: "到頂櫃與完成淨高", appliesWhen: "櫃體設計到頂或接近天花", check: "櫃體總高不得大於現場完成淨高，並須保留安裝方式所需空間", severity: "fatal" },
+  { code: "CEILING-FIXTURE-INTERFERENCE-001", category: "尺寸與圖面", title: "天花燈具與櫃門干涉", appliesWhen: "到頂櫃、高櫃或上掀門鄰近崁燈、吊燈、軌道燈、冷氣出風口或其他天花設備", check: "門片、上掀門及活動五金完整開啟時不得碰撞燈具或天花設備，亦不得遮擋冷氣出風；圖面無開啟範圍或定位尺寸時列人工確認", severity: "fatal" },
+  { code: "CEILING-ACCESS-CABINET-001", category: "尺寸與圖面", title: "到頂櫃與天花維修孔衝突", appliesWhen: "到頂櫃或高櫃鄰近天花維修孔、設備檢修口或可拆天花板", check: "櫃體、頂封板及門片不得封住維修孔或妨礙檢修蓋完整開啟；位置重疊時列明確問題，無定位尺寸時列人工確認", severity: "fatal" },
   { code: "WOOD-FLOOR-001", category: "尺寸與圖面", title: "木地板扣高", appliesWhen: "空間有木地板且設置落地櫃、到頂櫃或貼地門片", check: "確認櫃高及門片離地已扣除木地板完成厚度", severity: "warning" },
   { code: "REVISION-INFO-001", category: "尺寸與圖面", title: "圖面版本資訊", appliesWhen: "所有施工圖", check: "圖號、頁碼、日期或修訂版本缺漏時列人工確認", severity: "insufficient" },
   { code: "UNIT-SCALE-001", category: "尺寸與圖面", title: "單位與比例資訊", appliesWhen: "圖面需依尺寸或比例施工", check: "單位不明、同份圖混用 cm 與 mm 未說明，或比例資訊不足時列人工確認", severity: "insufficient" },
@@ -39,6 +41,8 @@ export const drawingReviewRules: DrawingReviewRule[] = [
   { code: "CABINET-OUTLET-001", category: "系統櫃", title: "櫃內插座可使用性", appliesWhen: "櫃內設插座或需供電設備", check: "插座不得被固定層板、背板或設備完全封住，須可插拔及維修", severity: "warning" },
   { code: "MAINTENANCE-ACCESS-001", category: "系統櫃", title: "設備維修空間", appliesWhen: "櫃內有電箱、弱電箱、閥件、清潔口或需維修設備", check: "設備前方不得有不可拆層板或門片阻擋，須保留開啟及維修空間", severity: "warning" },
   { code: "DOOR-SWING-001", category: "系統櫃", title: "櫃門開啟干涉", appliesWhen: "平開櫃門靠近牆面、房門或其他櫃體", check: "門片開啟不得碰撞牆面、把手、房門、窗簾或相鄰櫃體", severity: "fatal" },
+  { code: "CABINET-WALL-FILLER-001", category: "系統櫃", title: "靠牆櫃體收邊與開啟空間", appliesWhen: "平開門、抽屜或拉籃緊鄰牆面、柱體、門框、窗框或突出物", check: "須保留足以避開牆面、踢腳、門框、把手及突出物的收邊板或開啟空間；門片無法達到五金所需角度、抽屜無法完整拉出或圖面未交代收邊時列明確問題", severity: "fatal" },
+  { code: "CABINET-DOOR-HARDWARE-001", category: "系統櫃", title: "門片尺寸、重量與鉸鍊數量", appliesWhen: "門片過高、過寬、材質較重，或圖面需依門片尺寸選配鉸鍊與五金", check: "依門片實際高度、寬度、厚度、材質重量及五金原廠規格核對鉸鍊型號與數量；缺門片材質、重量或五金規格時列人工確認，不自行假設可承重範圍", severity: "insufficient" },
 
   { code: "APPLIANCE-MODEL-001", category: "廚房與電器", title: "電器型號與規格", appliesWhen: "有嵌入式或櫃內電器", check: "未提供型號、原廠外觀尺寸或安裝尺寸時列人工確認，不自行假設原廠需求", severity: "insufficient" },
   { code: "APPLIANCE-OPENING-001", category: "廚房與電器", title: "電器安裝開口", appliesWhen: "已提供電器型號或尺寸", check: "櫃體安裝開口不得小於原廠要求，且須保留安裝與拆卸空間", severity: "fatal" },
@@ -50,6 +54,7 @@ export const drawingReviewRules: DrawingReviewRule[] = [
   { code: "SINK-ELECTRICAL-001", category: "廚房與電器", title: "給排水與用電干涉", appliesWhen: "水槽、淨水器、洗碗機或廚下設備附近有插座及管線", check: "插座、電源供應器、給排水、濾芯及垃圾處理器不得互相占用維修空間或形成明顯碰撞", severity: "warning" },
   { code: "COUNTER-HEIGHT-001", category: "廚房與電器", title: "流理台完成高度", appliesWhen: "廚房流理台或固定工作檯", check: "完成高度建議 850–900 mm，超出時提醒確認使用者身高與設備需求", severity: "warning" },
   { code: "UPPER-CABINET-GAP-001", category: "廚房與電器", title: "吊櫃與檯面間距", appliesWhen: "檯面上方設吊櫃", check: "吊櫃底至檯面建議 600–700 mm，超出時提醒確認使用性、設備高度及排煙需求", severity: "warning" },
+  { code: "COUNTER-OVERHANG-SUPPORT-001", category: "廚房與電器", title: "中島與吧檯懸挑支撐", appliesWhen: "中島、吧檯、餐桌或檯面超出櫃體、牆面或腳座形成懸挑", check: "依檯面材質、厚度、懸挑深度、跨度及接縫位置核對支撐方式；懸挑明顯但未標示鐵件、腳座、結構補強或原廠允許範圍時列人工確認", severity: "warning" },
   { code: "KITCHEN-AISLE-001", category: "廚房與電器", title: "廚房及中島走道", appliesWhen: "廚具、中島或對向櫃體形成操作走道", check: "淨寬小於 900 mm 列警告；雙人操作建議 1100 mm，未達 1100 mm 僅提醒不判定明確問題", severity: "warning" },
   { code: "ROBOT-VACUUM-001", category: "廚房與電器", title: "掃地機器人櫃", appliesWhen: "設置掃地機器人櫃或回充位置", check: "確認插座、前方淨空、機器尺寸、回充對位及 Wi-Fi；自清洗機型另確認給排水", severity: "insufficient" },
 
@@ -70,5 +75,6 @@ export const drawingReviewRules: DrawingReviewRule[] = [
   { code: "PLUMBING-ACCESS-001", category: "施工與資料", title: "給排水維修口", appliesWhen: "管線、存水彎、閥件或清潔口被櫃體包覆", check: "須保留可拆背板、活動層板或維修口，不得永久封死", severity: "warning" },
   { code: "MOISTURE-VENTILATION-001", category: "施工與資料", title: "潮濕櫃體通風", appliesWhen: "浴櫃、鞋櫃、洗衣櫃或其他高濕度櫃體", check: "提醒確認耐潮材料、通風、離地、防水收邊及漏水檢修方式", severity: "warning" },
   { code: "MATERIAL-SPEC-001", category: "施工與資料", title: "材料與五金規格", appliesWhen: "圖面需下料、採購或安裝", check: "板材厚度、材質、門片、五金或設備規格缺漏且影響施工時列人工確認", severity: "insufficient" },
+  { code: "PROJECT-SUMMARY-COVERAGE-001", category: "施工與資料", title: "案件摘要需求覆蓋", appliesWhen: "審圖工作已納入指定案件的既有案件摘要", check: "逐項核對摘要中的指定設備、收納、插座、開關、櫃體、材料及其他特殊需求是否有對應圖面或註記；可明確確認漏畫或內容衝突時列明確問題，圖面範圍不足或無法辨識時列人工確認，不重新讀取 LINE 訊息", severity: "fatal" },
   { code: "SWITCH-ACCESS-001", category: "施工與資料", title: "開關插座可及性", appliesWhen: "開關、插座靠近櫃體、門片、床頭或固定設備", check: "不得被門片、櫃體或設備遮擋，並須可正常操作與維修", severity: "warning" }
 ];
