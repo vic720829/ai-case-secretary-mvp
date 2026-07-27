@@ -139,7 +139,7 @@ service cloud.firestore {
         request.resource.data.uploadedBy == request.auth.uid &&
         request.resource.data.status == "queued" &&
         request.resource.data.resultStatus == "pending" &&
-        request.resource.data.ruleSetVersion == "company-v1.1" &&
+        request.resource.data.ruleSetVersion in ["company-v1.1", "company-v1.2"] &&
         request.resource.data.projectSummaryStatus == "pending" &&
         request.resource.data.projectSummarySourceUpdatedAt == "" &&
         request.resource.data.projectRequirementChecks == [] &&
