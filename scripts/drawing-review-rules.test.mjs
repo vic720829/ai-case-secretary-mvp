@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { drawingReviewRules, DRAWING_REVIEW_RULE_SET_VERSION } from "../src/lib/drawingReviewRules.ts";
 
-assert.equal(DRAWING_REVIEW_RULE_SET_VERSION, "company-v1.1");
-assert.equal(drawingReviewRules.length, 54);
+assert.equal(DRAWING_REVIEW_RULE_SET_VERSION, "company-v1.2");
+assert.equal(drawingReviewRules.length, 57);
 assert.equal(new Set(drawingReviewRules.map((rule) => rule.code)).size, drawingReviewRules.length);
 
 for (const rule of drawingReviewRules) {
@@ -20,6 +20,12 @@ assert.match(drawingReviewRules.find((rule) => rule.code === "SHOE-CABINET-001")
 assert.match(drawingReviewRules.find((rule) => rule.code === "SHOE-CABINET-001")?.check ?? "", /380 mm/);
 assert.match(drawingReviewRules.find((rule) => rule.code === "SHOE-CABINET-002")?.appliesWhen ?? "", /小於 350 mm/);
 assert.equal(drawingReviewRules.find((rule) => rule.code === "SHOE-CABINET-002")?.severity, "insufficient");
+assert.match(drawingReviewRules.find((rule) => rule.code === "ELECTRICAL-COUNT-001")?.check ?? "", /各圖面數量與差異/);
+assert.equal(drawingReviewRules.find((rule) => rule.code === "ELECTRICAL-COUNT-001")?.severity, "fatal");
+assert.match(drawingReviewRules.find((rule) => rule.code === "ELECTRICAL-POSITION-001")?.check ?? "", /完成面高度/);
+assert.match(drawingReviewRules.find((rule) => rule.code === "PANEL-OPENING-001")?.check ?? "", /開孔漏畫/);
+assert.match(drawingReviewRules.find((rule) => rule.code === "TV-CABLE-001")?.check ?? "", /貓道|連通管/);
+assert.match(drawingReviewRules.find((rule) => rule.code === "TV-CABLE-001")?.check ?? "", /110V.*弱電/);
 assert.ok(drawingReviewRules.every((rule) => rule.category && rule.appliesWhen));
 
 console.log("Drawing review rule contract tests passed.");

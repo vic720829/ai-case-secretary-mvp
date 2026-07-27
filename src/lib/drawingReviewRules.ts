@@ -1,4 +1,4 @@
-export const DRAWING_REVIEW_RULE_SET_VERSION = "company-v1.1";
+export const DRAWING_REVIEW_RULE_SET_VERSION = "company-v1.2";
 
 export type DrawingReviewRule = {
   code: string;
@@ -12,6 +12,8 @@ export type DrawingReviewRule = {
 export const drawingReviewRules: DrawingReviewRule[] = [
   { code: "DIMENSION-CHAIN-001", category: "尺寸與圖面", title: "尺寸鏈加總", appliesWhen: "圖面有總尺寸及可辨識的分尺寸", check: "分尺寸加總與總尺寸差值 1–2 mm 列警告；差值超過 2 mm 列明確問題。圖面已註明門縫或取整方式者除外", severity: "fatal" },
   { code: "PLAN-ELEVATION-001", category: "尺寸與圖面", title: "平立剖面尺寸一致", appliesWhen: "同一櫃體或構件出現在平面、立面或剖面", check: "寬、深、高差值 1–2 mm 列警告；超過 2 mm 列明確問題", severity: "fatal" },
+  { code: "ELECTRICAL-COUNT-001", category: "尺寸與圖面", title: "電氣點位跨圖數量一致", appliesWhen: "同一牆面或空間的插座、開關、網路、電視、電話、USB 或其他弱電點位，同時出現在平面圖、立面圖、水電圖或櫃體圖", check: "須依點位種類逐一核對數量；圖面間數量不同時列明確問題，並寫出各圖面數量與差異。符號重疊或無法辨識時列資料不足，不得猜測", severity: "fatal" },
+  { code: "ELECTRICAL-POSITION-001", category: "尺寸與圖面", title: "電氣點位跨圖位置一致", appliesWhen: "同一電氣點位出現在平面圖、立面圖、水電圖或櫃體圖", check: "核對水平位置、完成面高度、左右順序及對應設備；數量相同但位置或高度不一致時列警告，無定位尺寸時列人工確認", severity: "warning" },
   { code: "KEY-DIMENSION-001", category: "尺寸與圖面", title: "關鍵尺寸完整性", appliesWhen: "櫃體、設備、走道或開口需要下料或施工", check: "總寬、總高、深度或定位尺寸缺漏及無法辨識時列人工確認", severity: "insufficient" },
   { code: "PANEL-THICKNESS-001", category: "尺寸與圖面", title: "板厚與收邊納入尺寸鏈", appliesWhen: "圖面有側板、終端板、收邊板、踢腳板或檯面", check: "板厚及收邊不得漏入總尺寸；無法判斷時列人工確認", severity: "warning" },
   { code: "CABINET-TOP-001", category: "尺寸與圖面", title: "到頂櫃與完成淨高", appliesWhen: "櫃體設計到頂或接近天花", check: "櫃體總高不得大於現場完成淨高，並須保留安裝方式所需空間", severity: "fatal" },
@@ -61,7 +63,8 @@ export const drawingReviewRules: DrawingReviewRule[] = [
   { code: "DOOR-CLEARANCE-001", category: "浴室與動線", title: "房門與家具干涉", appliesWhen: "房門附近有櫃體、床、桌或其他門片", check: "門扇開啟範圍不得碰撞固定家具、櫃門或阻斷主要通行空間", severity: "fatal" },
 
   { code: "CURTAIN-BOX-001", category: "施工與資料", title: "窗簾盒與電動窗簾", appliesWhen: "圖面有窗簾盒、雙層簾或電動窗簾", check: "確認盒內淨寬、軌道固定、載重、電源與檢修方式；缺資料時列人工確認", severity: "insufficient" },
-  { code: "TV-CABLE-001", category: "施工與資料", title: "電視牆藏線通道", appliesWhen: "圖面有壁掛電視與下方電視櫃", check: "未見壁掛位置至電視櫃的連通管或藏線通道標示時，提醒人工確認，不直接判定沒有施作", severity: "warning" },
+  { code: "PANEL-OPENING-001", category: "施工與資料", title: "飾板與櫃體電氣開孔一致", appliesWhen: "插座、開關、網路、電視或其他點位被木作、石材、飾板、系統櫃背板或門板覆蓋", check: "開孔種類、數量及位置須與平面圖、立面圖及水電圖一致；已有明確點位但對應開孔漏畫時列明確問題，開孔方式或尺寸不明時列人工確認", severity: "fatal" },
+  { code: "TV-CABLE-001", category: "施工與資料", title: "電視牆貓道與藏線通道", appliesWhen: "圖面有壁掛電視與下方電視櫃、影音設備櫃或弱電設備", check: "確認電視背後至下方櫃體設有可抽換線材的貓道或連通管，上下端均有對應開口且櫃體背板未封住；確認通道尺寸足以穿 HDMI、網路及影音接頭，避免過多急彎並預留拉線；110V 電源與弱電線須分管或有適當分隔。圖面未標示時列人工確認，不直接判定未施作", severity: "warning" },
   { code: "TV-BACKING-001", category: "施工與資料", title: "壁掛電視承重打底", appliesWhen: "圖面標示壁掛電視", check: "確認牆體承重、固定打底、壁掛架位置及檢修方式", severity: "warning" },
   { code: "ELECTRICAL-PANEL-001", category: "施工與資料", title: "電箱與弱電箱維修", appliesWhen: "電箱或弱電箱被櫃體包覆", check: "須標示箱體定位、背板開孔、門蓋開啟及前方維修淨空；缺漏時列人工確認", severity: "insufficient" },
   { code: "PLUMBING-ACCESS-001", category: "施工與資料", title: "給排水維修口", appliesWhen: "管線、存水彎、閥件或清潔口被櫃體包覆", check: "須保留可拆背板、活動層板或維修口，不得永久封死", severity: "warning" },
