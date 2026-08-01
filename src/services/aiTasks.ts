@@ -1,4 +1,5 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { isCustomerAcknowledgementMessage } from "@/lib/lineMessageRules";
 import type { AiTaskType, LineSenderRole } from "@/lib/types";
 
 export type AiTaskSuggestion = {
@@ -47,6 +48,12 @@ export async function analyzeMessageForAiTasks(
 ): Promise<AiTaskSuggestion[]> {
   const trimmed = text.trim();
   if (!trimmed) return [];
+  if (
+    (senderRole === "client" || senderRole === "unknown") &&
+    isCustomerAcknowledgementMessage(trimmed)
+  ) {
+    return [];
+  }
 
   const ruleSuggestions = analyzeWithRules(trimmed, senderRole);
   if (ruleSuggestions.length) return enrichSuggestionsWithContext(ruleSuggestions, trimmed, senderRole, context);

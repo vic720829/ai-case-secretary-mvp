@@ -31,6 +31,7 @@ function loadTsModule(relativePath, requireMap = {}) {
 }
 
 const riskRules = loadTsModule(path.join("src", "lib", "riskRules.ts"));
+const messageRules = loadTsModule(path.join("src", "lib", "lineMessageRules.ts"));
 const policy = loadTsModule(path.join("src", "lib", "lineNotificationPolicy.ts"), {
   "./riskRules": riskRules
 });
@@ -45,6 +46,31 @@ const {
   shouldNotifyMergedAiTasksImmediately,
   getMergedAiTaskImmediateNotificationAudience
 } = policy;
+const { isCustomerAcknowledgementMessage } = messageRules;
+
+[
+  "好",
+  "好的",
+  "收到",
+  "收到，謝謝",
+  "沒問題",
+  "OK",
+  "了解了",
+  "嗯嗯",
+  "可以喔"
+].forEach((text) => {
+  assert.equal(isCustomerAcknowledgementMessage(text), true, `${text} should be an acknowledgement`);
+});
+
+[
+  "收到，但這裡還在漏水",
+  "好的，尺寸改成 90 公分",
+  "好，明天我再回覆你",
+  "收到水電進場款 60000 元",
+  "可以改顏色嗎？"
+].forEach((text) => {
+  assert.equal(isCustomerAcknowledgementMessage(text), false, `${text} contains actionable content`);
+});
 
 assert.equal(hasComplaintOrRepairRisk("這邊有缺失要修補"), true);
 assert.equal(getAiTaskRiskLevel("followup", "這邊有缺失要修補"), "critical");

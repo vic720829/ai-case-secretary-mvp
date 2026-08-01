@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "../lib/firebaseAdmin";
+import { isCustomerAcknowledgementMessage } from "../lib/lineMessageRules";
 import { createReminderKey } from "../lib/reminders";
 import type { LineSenderRole } from "../lib/types";
 import { listAdminNotificationGroups } from "./lineAdminGroups";
@@ -156,6 +157,7 @@ async function loadRecentMessages(db: FirebaseFirestore.Firestore, now: Date): P
 function findUnansweredCandidates(messages: MessageRow[], now: Date): UnansweredCandidate[] {
   const eligibleMessages = messages
     .filter((message) => isCustomerLikeRole(message.senderRole))
+    .filter((message) => !isCustomerAcknowledgementMessage(message.text))
     .map((message) => ({ message, eligibleAt: getEligibleReminderAt(message.timestamp!) }))
     .filter((item) => item.eligibleAt.getTime() <= now.getTime())
     .filter((item) => !hasInternalReplyAfter(messages, item.message));
