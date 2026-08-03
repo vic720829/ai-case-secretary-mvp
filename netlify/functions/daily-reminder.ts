@@ -5,12 +5,7 @@ const handler = async () => {
   const result = await sendDailyAdminReminder();
   console.log("Daily LINE reminder result", result);
 
-  return new Response(JSON.stringify(result), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json"
-    }
-  });
+  return new Response(null, { status: 200 });
 };
 
 export default handler;

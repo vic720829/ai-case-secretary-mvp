@@ -30,23 +30,107 @@ type ProjectSummary = {
 
 export async function sendDailyAdminReminder() {
   const db = getAdminDb();
-  const [adminGroups, messages] = await Promise.all([
-    listAdminNotificationGroups(db, "daily"),
-    buildDailyReminderMessages()
-  ]);
+  const dispatchDate = taipeiDateString();
+  const dispatchRef = db.collection("notification_dispatches").doc(`daily-reminder-${dispatchDate}`);
+  const claimed = await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(dispatchRef);
+    if (snapshot.exists) return false;
 
-  if (!adminGroups.length) {
-    return { ok: true, sent: 0, failed: 0, reason: "No admin LINE groups configured; website summary saved" };
+    transaction.set(dispatchRef, {
+      type: "daily-reminder",
+      dispatchDate,
+      status: "preparing",
+      siteId: process.env.SITE_ID ?? "",
+      deployId: process.env.DEPLOY_ID ?? "",
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return true;
+  });
+
+  if (!claimed) {
+    return {
+      ok: true,
+      sent: 0,
+      failed: 0,
+      groups: 0,
+      skipped: true,
+      reason: `Daily reminder already dispatched or in progress for ${dispatchDate}`
+    };
   }
 
-  const results = await Promise.allSettled(adminGroups.map((group) => pushLineMessages(group.groupId, messages)));
+  let dispatchStarted = false;
 
-  return {
-    ok: true,
-    sent: results.filter((result) => result.status === "fulfilled").length,
-    failed: results.filter((result) => result.status === "rejected").length,
-    groups: adminGroups.length
-  };
+  try {
+    const [adminGroups, messages] = await Promise.all([
+      listAdminNotificationGroups(db, "daily"),
+      buildDailyReminderMessages()
+    ]);
+
+    if (!adminGroups.length) {
+      await dispatchRef.set(
+        {
+          status: "completed",
+          sent: 0,
+          failed: 0,
+          groups: 0,
+          completedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp()
+        },
+        { merge: true }
+      );
+      return { ok: true, sent: 0, failed: 0, reason: "No admin LINE groups configured; website summary saved" };
+    }
+
+    dispatchStarted = true;
+    await dispatchRef.set(
+      {
+        status: "sending",
+        groups: adminGroups.length,
+        updatedAt: FieldValue.serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    const results = await Promise.allSettled(adminGroups.map((group) => pushLineMessages(group.groupId, messages)));
+    const sent = results.filter((result) => result.status === "fulfilled").length;
+    const failed = results.filter((result) => result.status === "rejected").length;
+
+    await dispatchRef.set(
+      {
+        status: "completed",
+        sent,
+        failed,
+        groups: adminGroups.length,
+        completedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    return {
+      ok: true,
+      sent,
+      failed,
+      groups: adminGroups.length
+    };
+  } catch (error) {
+    if (!dispatchStarted) {
+      await dispatchRef.delete().catch(() => undefined);
+    } else {
+      await dispatchRef
+        .set(
+          {
+            status: "failed_after_dispatch_started",
+            error: error instanceof Error ? error.message.slice(0, 500) : String(error).slice(0, 500),
+            updatedAt: FieldValue.serverTimestamp()
+          },
+          { merge: true }
+        )
+        .catch(() => undefined);
+    }
+    throw error;
+  }
 }
 
 export async function buildDailyReminderText() {
