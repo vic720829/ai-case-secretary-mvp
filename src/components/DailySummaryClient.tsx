@@ -40,6 +40,7 @@ export function DailySummaryClient() {
     try {
       const token = await user.getIdToken();
       const response = await fetch("/api/daily-summaries", {
+        method: refresh ? "POST" : "GET",
         headers: {
           Authorization: `Bearer ${token}`
         },

@@ -6,6 +6,14 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  return handleDailySummariesRequest(request, false);
+}
+
+export async function POST(request: Request) {
+  return handleDailySummariesRequest(request, true);
+}
+
+async function handleDailySummariesRequest(request: Request, regenerate: boolean) {
   const caller = await verifyCaller(request);
 
   if (!caller.ok) {
@@ -17,7 +25,7 @@ export async function GET(request: Request) {
     const yesterday = taipeiYesterday();
     const yesterdaySnapshot = await db.collection("daily_summaries").doc(yesterday).get();
 
-    if (!yesterdaySnapshot.exists) {
+    if (regenerate || !yesterdaySnapshot.exists) {
       await buildDailyConversationSummaryMessages();
     }
 
