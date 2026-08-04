@@ -171,11 +171,14 @@ async function buildOpenAiSummary(
 ) {
   const apiKey = process.env.OPENAI_API_KEY;
   const model = process.env.OPENAI_MODEL;
-  if (!apiKey || !model) return "";
+  if (!apiKey || !model) {
+    console.warn("Daily conversation summary AI skipped: OPENAI_API_KEY or OPENAI_MODEL is not configured.");
+    return "";
+  }
 
-  const input = buildConversationContext(grouped, projects);
+  const input = buildConversationContext(grouped, projects, yesterday);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const timeout = setTimeout(() => controller.abort(), getDailySummaryAiTimeoutMs());
 
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
@@ -187,6 +190,7 @@ async function buildOpenAiSummary(
       },
       body: JSON.stringify({
         model,
+        max_output_tokens: 1800,
         input: [
           "你是室內設計公司的案件秘書。請用繁體中文整理 LINE 案件對話摘要。",
           "只根據提供的對話內容，不要自行猜測。",
@@ -202,7 +206,14 @@ async function buildOpenAiSummary(
       })
     });
 
-    if (!response.ok) return "";
+    if (!response.ok) {
+      console.warn("Daily conversation summary AI failed", {
+        status: response.status,
+        statusText: response.statusText,
+        body: truncate(await response.text(), 500)
+      });
+      return "";
+    }
 
     const data = (await response.json()) as {
       output_text?: string;
@@ -214,11 +225,21 @@ async function buildOpenAiSummary(
       "";
 
     return outputText.trim() ? `AI案件秘書｜昨日 LINE 對話摘要\n日期：${yesterday.replaceAll("-", "/")}\n\n${outputText.trim()}` : "";
-  } catch {
+  } catch (caught) {
+    console.warn("Daily conversation summary AI failed", {
+      error: caught instanceof Error ? caught.message : String(caught)
+    });
     return "";
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function getDailySummaryAiTimeoutMs() {
+  const configured = Number(process.env.DAILY_SUMMARY_AI_TIMEOUT_MS ?? 20000);
+  if (!Number.isFinite(configured) || configured <= 0) return 20000;
+
+  return Math.min(Math.max(configured, 8000), 20000);
 }
 
 function buildFallbackSummary(
@@ -246,11 +267,16 @@ function buildFallbackSummary(
   ].join("\n");
 }
 
-function buildConversationContext(grouped: Map<string, MessageRow[]>, projects: Map<string, ProjectSummary>) {
+function buildConversationContext(
+  grouped: Map<string, MessageRow[]>,
+  projects: Map<string, ProjectSummary>,
+  yesterday: string
+) {
   return truncate(
     [...grouped.entries()]
       .map(([projectId, messages]) => {
-        const lines = messages.slice(-80).map((message) => {
+        const contextMessages = compactMessagesForSummary(messages, yesterday);
+        const lines = contextMessages.map((message) => {
           const sender = message.senderName || senderRoleLabel(message.senderRole);
           return `- ${taipeiDateString(message.timestamp!)} ${formatTime(message.timestamp)}｜${sender}（${senderRoleLabel(
             message.senderRole
@@ -260,8 +286,19 @@ function buildConversationContext(grouped: Map<string, MessageRow[]>, projects: 
         return [`案件：${projectName(projects.get(projectId))}`, ...lines].join("\n");
       })
       .join("\n\n"),
-    12000
+    9000
   );
+}
+
+function compactMessagesForSummary(messages: MessageRow[], yesterday: string) {
+  const priorContext = messages
+    .filter((message) => message.timestamp && taipeiDateString(message.timestamp) < yesterday)
+    .slice(-12);
+  const yesterdayMessages = messages.filter(
+    (message) => message.timestamp && taipeiDateString(message.timestamp) === yesterday
+  );
+
+  return [...priorContext, ...yesterdayMessages.slice(-40)];
 }
 
 function messageText(message: MessageRow) {

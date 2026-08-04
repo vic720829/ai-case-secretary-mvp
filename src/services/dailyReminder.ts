@@ -139,8 +139,10 @@ export async function buildDailyReminderText() {
 }
 
 export async function buildDailyReminderMessages(): Promise<LinePushMessage[]> {
-  const content = await buildDailyReminderContent();
-  const summaryMessages = await buildDailyConversationSummaryMessages();
+  const [content, summaryMessages] = await Promise.all([
+    buildDailyReminderContent(),
+    buildDailyConversationSummaryMessages()
+  ]);
   const reviewUrl = getSiteUrl() ? `${getSiteUrl()}/ai-tasks` : "";
   const maxActionMessages = Math.max(0, 5 - 1 - summaryMessages.length);
   const actionMessages = content.pendingItems
